@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SS Transports</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#1b2320;--mute:#66726c;--line:#e1e5e2;--acc:#0f766e;--acc-ink:#fff;--bad:#b42318;--badbg:#fdecea;--ok:#117a45;--okbg:#e3f5ea;--warn:#9a6700;--warnbg:#fff3d1;--head:#eef2ef}
+@media(prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211e;--ink:#e8eeea;--mute:#93a099;--line:#2c3531;--acc:#2dd4bf;--acc-ink:#04201d;--bad:#ff8a7a;--badbg:#3a1d19;--ok:#6ee7a0;--okbg:#14301f;--warn:#f5c451;--warnbg:#36290a;--head:#222a26}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:17px;margin:0}header small{color:var(--mute)}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:42px}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
+button{font:inherit;border:0;border-radius:8px;padding:10px 14px;background:var(--acc);color:var(--acc-ink);font-weight:600;cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.danger{background:var(--badbg);color:var(--bad)}button.sm{padding:6px 10px;min-height:32px;font-size:13px}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.row>*{flex:1;min-width:110px}.row>button{flex:0 0 auto}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.bad{background:var(--badbg);color:var(--bad)}.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}
+.kpi{background:var(--head);border-radius:10px;padding:10px}.kpi b{display:block;font-size:18px}.kpi span{font-size:12px;color:var(--mute)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--head);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.tot td{font-weight:700;background:var(--head)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:transparent;color:var(--mute);border-radius:0;font-size:12px;padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px}nav button.on{color:var(--acc)}
+.pl{border-left:4px solid var(--acc)}.pl .sec{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--line)}.line.in{align-items:center}.line input{width:110px;text-align:right;padding:6px;min-height:34px}
+.big{display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;font-weight:700;margin-top:10px}
+.muted{color:var(--mute);font-size:13px}.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:9;font-size:14px;max-width:90%}
+@media(max-width:420px){.grid3{grid-template-columns:1fr 1fr}}
+body.locked>header,body.locked>main,body.locked>nav{display:none}
+#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);z-index:20;overflow:auto}
+#auth .card{width:100%;max-width:380px}#auth input{margin-bottom:10px}
+@media print{header,nav,#toast,button,.row,#banner{display:none!important}body{background:#fff;color:#000;padding:0}.card{border:0;padding:4px 0}}
+</style>
+</head>
+<body class="locked">
+<div id="auth"></div>
+<header><div><h1>SS Transports</h1><small id="sync"></small></div><button id="logout" class="ghost sm">Log out</button></header>
+<main>
+<div id="banner" class="card hide"></div>
+
+<section id="t-entry">
+ <div class="card">
+  <h2>Daily entry</h2>
+  <div class="grid"><div><label for="e-date">Date</label><input type="date" id="e-date"></div>
+   <div><label for="e-veh">Vehicle</label><select id="e-veh"></select></div>
+   <div><label for="e-drv">Driver</label><select id="e-drv"></select></div>
+   <div><label for="e-shift">Shift</label><select id="e-shift"><option>Day</option><option>Morning</option><option>Night</option></select></div></div>
+  <div id="e-edit" class="chip warn hide" style="margin-top:8px">Editing an existing entry</div>
+  <div class="grid3" style="margin-top:10px">
+   <div><label for="e-cash">Cash</label><input id="e-cash" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="e-wallet">Wallet</label><input id="e-wallet" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="e-gpay">Gpay</label><input id="e-gpay" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="e-porter">Porter (app amount)</label><input id="e-porter" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="e-offline">Offline</label><input id="e-offline" type="number" inputmode="decimal" min="0"></div>
+   <div><label for="e-adv">Advance</label><input id="e-adv" type="number" inputmode="decimal" min="0"></div>
+  </div>
+  <div style="margin-top:10px"><label for="e-rule">Pay rule</label><select id="e-rule"><option value="1">Rule 1: flat or 35%</option><option value="2">Rule 2: 30% or 40%</option></select></div>
+ </div>
+ <div class="card"><h2>Live calculation</h2><div id="e-prev" class="grid"></div><div id="e-mm" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:12px"><button id="e-save">Save entry</button><button id="e-del" class="danger hide">Delete</button></div></div>
+ <div class="card"><h2>Recent entries</h2><div id="e-recent" class="muted"></div></div>
+</section>
+
+<section id="t-daily" class="hide"><div id="v-daily"></div></section>
+<section id="t-monthly" class="hide"><div id="v-monthly"></div></section>
+<section id="t-pnl" class="hide"><div id="v-pnl"></div></section>
+<section id="t-setup" class="hide"><div id="v-setup"></div></section>
+</main>
+<nav id="nav"></nav>
+<div id="toast" class="hide"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const inr=n=>Math.round(n).toLocaleString('en-IN');
+const R=n=>'₹'+inr(n);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const DEF={r1Limit:2000,r1Flat:700,r1Pct:35,r2Limit:1000,r2Low:30,r2High:40};
+const S={vehicles:[],drivers:[],entries:[],monthly:[],settings:{}};
+let db=null,dl=null,tab='entry',pendingRender=false;
+const cfg=()=>({...DEF,...S.settings});
+const vName=id=>(S.vehicles.find(v=>v.id===id)||{}).name||'(deleted)';
+const dName=id=>(S.drivers.find(d=>d.id===id)||{}).name||'(deleted)';
+const monthName=m=>{const[y,mo]=m.split('-');return new Date(y,mo-1,1).toLocaleString('en-IN',{month:'long',year:'numeric'})};
+
+function earnings(income,rule,c){
+  if(String(rule)==='2')return Math.round(income*(income<=c.r2Limit?c.r2Low:c.r2High)/100);
+  return income<=c.r1Limit?c.r1Flat:Math.round(income*c.r1Pct/100);
+}
+function calc(e){
+  const c=cfg();const collected=num(e.cash)+num(e.wallet)+num(e.gpay);
+  const income=num(e.porter)+num(e.offline);
+  const earn=income>0?earnings(income,e.rule,c):0;
+  return{collected,mismatch:num(e.porter)-collected,income,earn,net:earn-num(e.advance)};
+}
+function mmChip(m){
+  if(Math.round(m)===0)return '<span class="chip ok">Matched</span>';
+  return m>0?`<span class="chip bad">Short ${R(m)} (driver owes)</span>`:`<span class="chip warn">Excess ${R(-m)}</span>`;
+}
+function toast(t){const x=$('#toast');x.textContent=t;x.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>x.classList.add('hide'),2600)}
+const fail=()=>toast("Couldn't save. Check your connection or access level.");
+
+/* ---------- navigation ---------- */
+const TABS=[['entry','Entry','M12 5v14M5 12h14'],['daily','Daily','M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z'],['monthly','Monthly','M4 19V9m6 10V5m6 14v-7m4 7H2'],['pnl','P&amp;L','M3 17l6-6 4 4 8-8M15 7h6v6'],['setup','Setup','M12 15a3 3 0 100-6 3 3 0 000 6zm7-3l2 1-2 3-2-.5a7 7 0 01-2 1.2L14 19h-4l-1-2.3a7 7 0 01-2-1.2L5 16l-2-3 2-1a7 7 0 010-2L3 9l2-3 2 .5a7 7 0 012-1.2L10 3h4l1 2.3a7 7 0 012 1.2L19 6l2 3-2 1a7 7 0 010 2z']];
+$('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${t[2]}"/></svg>${t[1]}</button>`).join('');
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;showTab()});
+function showTab(){
+  TABS.forEach(t=>$('#t-'+t[0]).classList.toggle('hide',t[0]!==tab));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- entry tab ---------- */
+let lastKey='',selSig='';
+const F=id=>$('#e-'+id);
+function entryKey(){return[F('date').value,F('veh').value,F('drv').value,F('shift').value].join('_')}
+function formEntry(){return{cash:F('cash').value,wallet:F('wallet').value,gpay:F('gpay').value,porter:F('porter').value,offline:F('offline').value,advance:F('adv').value,rule:F('rule').value}}
+function fillSelects(){
+  const sig=JSON.stringify([S.vehicles.map(v=>[v.id,v.name]),S.drivers.map(d=>[d.id,d.name])]);
+  if(sig===selSig)return;selSig=sig;
+  const pv=F('veh').value,pd=F('drv').value;
+  F('veh').innerHTML=S.vehicles.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')||'<option value="">Add a vehicle in Setup</option>';
+  F('drv').innerHTML=S.drivers.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')||'<option value="">Add a driver in Setup</option>';
+  if(pv&&S.vehicles.some(v=>v.id===pv))F('veh').value=pv;
+  if(pd&&S.drivers.some(d=>d.id===pd))F('drv').value=pd;
+  lastKey='';
+}
+function loadExisting(force){
+  const k=entryKey();if(k===lastKey&&!force)return;lastKey=k;
+  const ex=S.entries.find(e=>e.id===k);
+  F('edit').classList.toggle('hide',!ex);F('del').classList.toggle('hide',!ex);
+  const o=ex||{};
+  F('cash').value=o.cash??'';F('wallet').value=o.wallet??'';F('gpay').value=o.gpay??'';
+  F('porter').value=o.porter??'';F('offline').value=o.offline??'';F('adv').value=o.advance??'';
+  const d=S.drivers.find(x=>x.id===F('drv').value);
+  F('rule').value=String(o.rule||(d&&d.rule)||'1');
+  preview();
+}
+function preview(){
+  const r=calc(formEntry());
+  $('#e-prev').innerHTML=[['Collected',r.collected],['Income',r.income],['Driver earnings',r.earn],['Net pay',r.net]].map(([l,v])=>`<div class="kpi"><span>${l}</span><b>${R(v)}</b></div>`).join('');
+  $('#e-mm').innerHTML=(num(F('porter').value)||r.collected)?mmChip(r.mismatch)+' <span class="muted">Porter − (Cash+Wallet+Gpay)</span>':'<span class="muted">Enter amounts to see the check.</span>';
+}
+function recent(){
+  const l=[...S.entries].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,8);
+  $('#e-recent').innerHTML=l.length?`<div class="scroll"><table><tr><th>Date</th><th>Vehicle</th><th>Driver</th><th class="n">Income</th><th class="n">Net pay</th><th></th></tr>`+l.map(e=>{const r=calc(e);return`<tr><td>${esc(e.date)}</td><td>${esc(vName(e.vehicleId))}</td><td>${esc(dName(e.driverId))}${e.shift!=='Day'?' ('+esc(e.shift)+')':''}</td><td class="n">${inr(r.income)}</td><td class="n">${inr(r.net)}</td><td><button class="ghost sm" data-edit="${esc(e.id)}">Edit</button></td></tr>`}).join('')+'</table></div>':'No entries yet.';
+}
+$('#t-entry').addEventListener('input',e=>{if(['e-cash','e-wallet','e-gpay','e-porter','e-offline','e-adv','e-rule'].includes(e.target.id))preview()});
+$('#t-entry').addEventListener('change',e=>{if(['e-date','e-veh','e-drv','e-shift'].includes(e.target.id))loadExisting()});
+$('#e-save').onclick=async()=>{
+  if(!db)return;const v=F('veh').value,d=F('drv').value,dt=F('date').value;
+  if(!v||!d||!dt)return toast('Pick date, vehicle and driver');
+  const f=formEntry(),id=entryKey();
+  const o={date:dt,vehicleId:v,driverId:d,shift:F('shift').value,rule:Number(f.rule),cash:num(f.cash),wallet:num(f.wallet),gpay:num(f.gpay),porter:num(f.porter),offline:num(f.offline),advance:num(f.advance),ts:Date.now()};
+  try{await db.doc('entries/'+id).set(o);toast('Saved');lastKey=id;F('edit').classList.remove('hide');F('del').classList.remove('hide')}catch(x){fail()}
+};
+let delArm=0;
+$('#e-del').onclick=async()=>{
+  if(!delArm){delArm=1;$('#e-del').textContent='Tap again to delete';setTimeout(()=>{delArm=0;$('#e-del').textContent='Delete'},3000);return}
+  delArm=0;$('#e-del').textContent='Delete';
+  try{await db.doc('entries/'+entryKey()).delete();toast('Deleted');loadExisting(true)}catch(x){fail()}
+};
+$('#e-recent').addEventListener('click',e=>{
+  const b=e.target.closest('[data-edit]');if(!b)return;const x=S.entries.find(z=>z.id===b.dataset.edit);if(!x)return;
+  F('date').value=x.date;F('veh').value=x.vehicleId;F('drv').value=x.driverId;F('shift').value=x.shift;loadExisting(true);window.scrollTo(0,0);
+});
+
+/* ---------- reports ---------- */
+const COLS=['Cash','Wallet','Gpay','Porter','Offline'];
+function sum(list,f){return list.reduce((a,e)=>a+f(e),0)}
+function entriesIn(m){return S.entries.filter(e=>e.date.slice(0,7)===m).sort((a,b)=>a.date.localeCompare(b.date))}
+function table(head,rows,{tot}={}){
+  return`<div class="scroll"><table><tr>${head.map((h,i)=>`<th class="${i>=head.nIdx?'n':''}">${esc(h)}</th>`).join('')}</tr>`+rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i>=head.nIdx?'n':''}">${c}</td>`).join('')}</tr>`).join('')+(tot?`<tr class="tot">${tot.map((c,i)=>`<td class="${i>=head.nIdx?'n':''}">${c}</td>`).join('')}</tr>`:'')+'</table></div>';
+}
+function dlButtons(id){return `<div class="row" style="margin:8px 0 0"><button class="ghost sm" data-dl="${id}:csv">Download Excel (CSV)</button><button class="ghost sm" data-dl="${id}:print">Print / Save as PDF</button></div>`}
+let reports={};
+function entryRows(list,withDate){
+  return list.map(e=>{const r=calc(e);return{e,r}});
+}
+function dailyData(date){
+  const l=S.entries.filter(e=>e.date===date).sort((a,b)=>vName(a.vehicleId).localeCompare(vName(b.vehicleId)));
+  const head=['Vehicle','Driver','Cash','Wallet','Gpay','Porter','Offline','Income','Earnings','Advance','Net pay','Mismatch'];
+  const rows=l.map(e=>{const r=calc(e);return[vName(e.vehicleId),dName(e.driverId)+(e.shift!=='Day'?' ('+e.shift+')':''),num(e.cash),num(e.wallet),num(e.gpay),num(e.porter),num(e.offline),r.income,r.earn,num(e.advance),r.net,Math.round(r.mismatch)]});
+  const tot=['Total','',...[2,3,4,5,6,7,8,9,10,11].map(i=>rows.reduce((a,r)=>a+r[i],0))];
+  return{head,rows,tot,list:l};
+}
+function monthlyData(m,drv){
+  let l=entriesIn(m);if(drv)l=l.filter(e=>e.driverId===drv);
+  const vh=['Vehicle','Days',...COLS,'Income','Earnings','Advance','Net pay','Short(+)/Excess(-)'];
+  const vrows=S.vehicles.map(v=>{const x=l.filter(e=>e.vehicleId===v.id);const days=new Set(x.map(e=>e.date)).size;
+    return[v.name,days,...['cash','wallet','gpay','porter','offline'].map(k=>sum(x,e=>num(e[k]))),sum(x,e=>calc(e).income),sum(x,e=>calc(e).earn),sum(x,e=>num(e.advance)),sum(x,e=>calc(e).net),Math.round(sum(x,e=>calc(e).mismatch))]});
+  const vtot=['Total',new Set(l.map(e=>e.date)).size,...[2,3,4,5,6,7,8,9,10,11].map(i=>vrows.reduce((a,r)=>a+r[i],0))];
+  const lh=['Date','Driver','Vehicle','Shift','Income','Earnings','Advance','Net pay','Mismatch'];
+  const lrows=l.map(e=>{const r=calc(e);return[e.date,dName(e.driverId),vName(e.vehicleId),e.shift,r.income,r.earn,num(e.advance),r.net,Math.round(r.mismatch)]});
+  const ltot=['Total','','','',...[4,5,6,7,8].map(i=>lrows.reduce((a,r)=>a+r[i],0))];
+  return{vh,vrows,vtot,lh,lrows,ltot,days:new Set(l.map(e=>e.date)).size};
+}
+const mmText=n=>n===0?'Matched':n>0?'Short '+inr(n):'Excess '+inr(-n);
+const mmCell=n=>mmChip(n);
+
+function renderDaily(){
+  const el=$('#v-daily');const date=(el.querySelector('#d-date')||{}).value||today();
+  const d=dailyData(date);
+  const body=[...d.rows.map(r=>[esc(r[0]),esc(r[1]),...r.slice(2,11).map(inr),mmCell(r[11])])];
+  const head=d.head;head.nIdx=2;
+  el.innerHTML=`<div class="card"><h2>Daily summary</h2><div class="row"><div><label for="d-date">Date</label><input type="date" id="d-date" value="${date}"></div></div>${dlButtons('daily')}</div>
+  <div class="card">${d.rows.length?table(head,body,{tot:[...d.tot.slice(0,2),...d.tot.slice(2,11).map(inr),mmChip(d.tot[11])]}):'<div class="muted">No entries for this date.</div>'}</div>`;
+  reports.daily={title:'SS Transports: Daily summary '+date,file:'Daily-summary-'+date,tables:[{head:d.head,rows:[...d.rows,d.tot],mm:11}]};
+}
+function renderMonthly(){
+  const el=$('#v-monthly');const m=(el.querySelector('#m-month')||{}).value||today().slice(0,7);const drv=(el.querySelector('#m-drv')||{}).value||'';
+  const d=monthlyData(m,drv);
+  const vh=d.vh;vh.nIdx=1;const lh=d.lh;lh.nIdx=4;
+  const dopts='<option value="">All drivers</option>'+S.drivers.map(x=>`<option value="${esc(x.id)}" ${x.id===drv?'selected':''}>${esc(x.name)}</option>`).join('');
+  el.innerHTML=`<div class="card"><h2>Monthly summary</h2><div class="row"><div><label for="m-month">Month</label><input type="month" id="m-month" value="${m}"></div><div><label for="m-drv">Driver</label><select id="m-drv">${dopts}</select></div></div>${dlButtons('monthly')}</div>
+  <div class="card"><h2>Vehicle summary</h2>${table(vh,d.vrows.map(r=>[esc(r[0]),...r.slice(1,11).map(inr),mmCell(r[11])]),{tot:[d.vtot[0],...d.vtot.slice(1,11).map(inr),mmChip(d.vtot[11])]})}<p class="muted">Working days = days with at least one entry.</p></div>
+  <div class="card"><h2>Driver ledger</h2>${d.lrows.length?table(lh,d.lrows.map(r=>[esc(r[0]),esc(r[1]),esc(r[2]),esc(r[3]),...r.slice(4,8).map(inr),mmCell(r[8])]),{tot:[d.ltot[0],'','','',...d.ltot.slice(4,8).map(inr),mmChip(d.ltot[8])]}):'<div class="muted">No entries this month.</div>'}</div>`;
+  reports.monthly={title:'SS Transports: Monthly summary '+monthName(m),file:'Monthly-summary-'+m,tables:[{name:'Vehicle summary',head:d.vh,rows:[...d.vrows,d.vtot]},{name:'Driver ledger',head:d.lh,rows:[...d.lrows,d.ltot]}]};
+}
+
+/* ---------- P&L ---------- */
+const mdoc=(m,v)=>S.monthly.find(x=>x.id===m+'_'+v)||{};
+function pnl(v,m){
+  const l=entriesIn(m).filter(e=>e.vehicleId===v.id);
+  const days=new Set(l.map(e=>e.date)).size;const income=sum(l,e=>calc(e).income);
+  const g={};l.forEach(e=>{const k=e.driverId+'|'+e.shift;(g[k]=g[k]||{label:dName(e.driverId)+(e.shift!=='Day'?' ('+e.shift+')':''),dates:new Set(),amt:0});g[k].dates.add(e.date);g[k].amt+=calc(e).earn});
+  const sal=Object.values(g).map(x=>({label:x.label,days:x.dates.size,amt:x.amt}));
+  const md=mdoc(m,v.id);const bonus=num(md.bonus);
+  const salTotal=sum(sal,x=>x.amt)+bonus;
+  const parts=num(md.bill)+num(md.loan)+num(md.dep)+num(md.recharge);
+  const totalExp=salTotal+parts;
+  return{days,income,sal,bonus,salTotal,md,parts,totalExp,net:income-totalExp};
+}
+function returnsFor(v,m){
+  const asOf=v.returnsAsOf||'';let r=num(v.returns);
+  const months=new Set([...S.entries.filter(e=>e.vehicleId===v.id).map(e=>e.date.slice(0,7)),...S.monthly.filter(x=>x.vehicleId===v.id).map(x=>x.month)]);
+  months.forEach(x=>{if(x>asOf&&x<=m)r+=pnl(v,x).net});return r;
+}
+function renderPnl(){
+  const el=$('#v-pnl');const m=(el.querySelector('#p-month')||{}).value||today().slice(0,7);
+  let overall=0,cum=0,rep=[];
+  const cards=S.vehicles.map(v=>{
+    const p=pnl(v,m);overall+=p.net;const ret=returnsFor(v,m);cum+=ret;
+    const inp=(f,l)=>`<div class="line in"><span>${l}</span><input type="number" inputmode="decimal" data-pm="${esc(v.id)}" data-f="${f}" value="${num(p.md[f])||''}" placeholder="0"></div>`;
+    rep.push([v.name,'Working days',p.days,''],[v.name,'Income','',p.income]);
+    p.sal.forEach(s=>rep.push([v.name,'Salary: '+s.label,s.days,s.amt]));
+    rep.push([v.name,'Bonus','',p.bonus],[v.name,'Current bill','',num(p.md.bill)],[v.name,'Loan due','',num(p.md.loan)],[v.name,'Depreciation','',num(p.md.dep)],[v.name,'Recharge','',num(p.md.recharge)],[v.name,'Total expenses','',p.totalExp],[v.name,'Net profit','',p.net],[v.name,'Invested','',num(v.invested)],[v.name,'Returns (cumulative)','',ret]);
+    return`<div class="card pl"><h2>${esc(v.name)} earnings</h2>
+    <div class="line"><span>Working days</span><b>${p.days}</b></div><div class="line"><span>Income</span><b>${R(p.income)}</b></div>
+    <div class="sec">Driver salary (full earnings, before advance)</div>
+    ${p.sal.map(s=>`<div class="line"><span>${esc(s.label)} · ${s.days} days</span><b>${R(s.amt)}</b></div>`).join('')||'<div class="muted">No entries this month.</div>'}
+    ${inp('bonus','Bonus (one-time, e.g. Diwali)')}
+    <div class="line"><span>Total salary expense</span><b>${R(p.salTotal)}</b></div>
+    <div class="sec">Particulars (enter monthly)</div>${inp('bill','Current bill')}${inp('loan','Loan due')}${inp('dep','Depreciation')}${inp('recharge','Recharge')}
+    <button class="ghost sm" data-copy="${esc(v.id)}" style="margin-top:8px">Copy from last month</button>
+    <div class="line" style="margin-top:8px"><span>Total expenses</span><b>${R(p.totalExp)}</b></div>
+    <div class="big ${p.net>=0?'ok':'bad'}"><span>Net profit (${esc(monthName(m))})</span><span>${R(p.net)}</span></div>
+    <div class="grid" style="margin-top:10px"><div class="kpi"><span>Invested</span><b>${R(num(v.invested))}</b></div><div class="kpi"><span>Returns</span><b>${R(ret)}</b></div></div></div>`}).join('');
+  rep.push(['All','Overall profit','',overall],['All','Cumulative profit','',cum]);
+  el.innerHTML=`<div class="card"><h2>Profit &amp; loss, vehicle-wise</h2><div class="row"><div><label for="p-month">Month</label><input type="month" id="p-month" value="${m}"></div></div>${dlButtons('pnl')}</div>${cards||'<div class="card muted">Add vehicles in Setup.</div>'}
+  <div class="card"><div class="big ${overall>=0?'ok':'bad'}" style="margin-top:0"><span>Overall profit (${esc(monthName(m))})</span><span>${R(overall)}</span></div><div class="big warn"><span>Cumulative profit</span><span>${R(cum)}</span></div></div>`;
+  reports.pnl={title:'SS Transports: P&L '+monthName(m),file:'PnL-'+m,tables:[{head:['Vehicle','Item','Days','Amount'],rows:rep}]};
+}
+$('#v-pnl').addEventListener('input',()=>{});
+$('#v-pnl').addEventListener('change',async e=>{
+  if(e.target.id==='p-month'){renderPnl();return}
+  const t=e.target;if(!t.dataset.pm)return;
+  const m=$('#p-month').value,v=t.dataset.pm;
+  const o={month:m,vehicleId:v};['bonus','bill','loan','dep','recharge'].forEach(f=>{const i=$(`[data-pm="${v}"][data-f="${f}"]`);o[f]=num(i&&i.value)});
+  try{await db.doc('monthly/'+m+'_'+v).set(o)}catch(x){fail()}
+});
+$('#v-pnl').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const m=$('#p-month').value,v=b.dataset.copy;
+  const prev=S.monthly.filter(x=>x.vehicleId===v&&x.month<m).sort((a,c)=>c.month.localeCompare(a.month))[0];
+  if(!prev)return toast('No earlier month to copy');
+  try{await db.doc('monthly/'+m+'_'+v).set({month:m,vehicleId:v,bonus:0,bill:num(prev.bill),loan:num(prev.loan),dep:num(prev.dep),recharge:num(prev.recharge)});toast('Copied from '+monthName(prev.month))}catch(x){fail()}
+});
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const c=cfg();
+  const rf=(k,l)=>`<div><label>${l}</label><input type="number" inputmode="decimal" data-set="${k}" value="${c[k]}"></div>`;
+  $('#v-setup').innerHTML=`
+  <div class="card"><h2>Vehicles</h2>${S.vehicles.map(v=>`<div class="card" style="background:var(--bg)"><div class="grid"><div><label>Name</label><input data-k="veh" data-id="${esc(v.id)}" data-f="name" value="${esc(v.name)}"></div><div><label>Invested amount</label><input type="number" inputmode="decimal" data-k="veh" data-id="${esc(v.id)}" data-f="invested" value="${num(v.invested)||''}"></div><div><label>Returns so far</label><input type="number" inputmode="decimal" data-k="veh" data-id="${esc(v.id)}" data-f="returns" value="${num(v.returns)||''}"></div><div><label>…as of month (included)</label><input type="month" data-k="veh" data-id="${esc(v.id)}" data-f="returnsAsOf" value="${esc(v.returnsAsOf||'')}"></div></div><button class="danger sm" data-del="vehicles:${esc(v.id)}" style="margin-top:8px">Delete vehicle</button></div>`).join('')}
+   <div class="row"><div><label>New vehicle name</label><input id="n-veh"></div><button id="a-veh">Add</button></div>
+   <p class="muted">Returns count only profit from months after the "as of" month, so older history stays as you entered it.</p></div>
+  <div class="card"><h2>Drivers</h2>${S.drivers.map(d=>`<div class="row" style="margin-bottom:8px"><div><label>Name</label><input data-k="drv" data-id="${esc(d.id)}" data-f="name" value="${esc(d.name)}"></div><div><label>Default pay rule</label><select data-k="drv" data-id="${esc(d.id)}" data-f="rule"><option value="1" ${d.rule!=2?'selected':''}>Rule 1</option><option value="2" ${d.rule==2?'selected':''}>Rule 2</option></select></div><button class="danger sm" data-del="drivers:${esc(d.id)}">Delete</button></div>`).join('')}
+   <div class="row"><div><label>New driver name</label><input id="n-drv"></div><button id="a-drv">Add</button></div></div>
+  ${isMaster()?`<div class="card"><h2>Pay rules</h2><div class="grid">${rf('r1Limit','Rule 1: income up to (flat)')}${rf('r1Flat','Rule 1: flat pay')}${rf('r1Pct','Rule 1: % above limit')}<div></div>${rf('r2Limit','Rule 2: income up to')}${rf('r2Low','Rule 2: % up to limit')}${rf('r2High','Rule 2: % above limit')}</div>
+   <p class="muted">Exactly on the limit counts as "below". Percentages apply to the whole income. Changing rules re-prices past entries too.</p></div>`:''}
+  ${isMaster()?usersCard():''}
+  ${backupCard()}`;
+}
+const setup=$('#v-setup');
+setup.addEventListener('change',async e=>{
+  const t=e.target;try{
+    if(t.dataset.k){const col=t.dataset.k==='veh'?'vehicles':'drivers';const cur=(S[col].find(x=>x.id===t.dataset.id)||{});const o={...cur};delete o.id;o[t.dataset.f]=['invested','returns','rule'].includes(t.dataset.f)?num(t.value):t.value;await db.doc(col+'/'+t.dataset.id).set(o)}
+    else if(t.dataset.set){await db.doc('settings/rules').set({...cfg(),[t.dataset.set]:num(t.value)})}
+  }catch(x){fail()}
+});
+setup.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.id==='a-veh'){const n=$('#n-veh').value.trim();if(!n)return;await db.doc('vehicles/v'+Date.now().toString(36)).set({name:n,invested:0,returns:0,returnsAsOf:''})}
+    else if(b.id==='a-drv'){const n=$('#n-drv').value.trim();if(!n)return;await db.doc('drivers/d'+Date.now().toString(36)).set({name:n,rule:1})}
+    else if(b.dataset.del){
+      if(b.dataset.arm!=='1'){b.dataset.arm='1';const t=b.textContent;b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.arm='';b.textContent=t},3000);return}
+      const[col,id]=b.dataset.del.split(':');await db.doc(col+'/'+id).delete();toast('Deleted. Past entries keep their data.')}
+  }catch(x){fail()}
+});
+
+/* ---------- date/month controls on report tabs ---------- */
+$('#v-daily').addEventListener('change',renderDaily);
+$('#v-monthly').addEventListener('change',renderMonthly);
+
+/* ---------- downloads ---------- */
+function saveFile({filename,data}){
+  const b=new Blob([data],{type:/csv$/.test(filename)?'text/csv;charset=utf-8':'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+const q=c=>'"'+String(c).replace(/"/g,'""')+'"';
+function fileCsv(r){
+  const out=[q(r.title)];
+  r.tables.forEach(t=>{out.push('');if(t.name)out.push(q(t.name));out.push(t.head.map(q).join(','));t.rows.forEach(x=>out.push(x.map(c=>typeof c==='number'?c:q(c)).join(',')))});
+  return '\ufeff'+out.join('\r\n');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-dl]');if(!b)return;
+  const[id,kind]=b.dataset.dl.split(':');const r=reports[id];if(!r)return;
+  if(kind==='print'){window.print();return}
+  saveFile({filename:r.file+'.csv',data:fileCsv(r)});toast('CSV saved to Downloads. Open it in Excel or Sheets.');
+});
+/* ---------- render + data ---------- */
+function render(){
+  if(tab!=='entry'){const a=document.activeElement;if(a&&a.closest&&a.closest('#t-'+tab)&&/INPUT|SELECT/.test(a.tagName)&&a.type!=='month'&&a.type!=='date'){pendingRender=true;return}}
+  pendingRender=false;
+  fillSelects();
+  if(tab==='entry'){loadExisting();recent()}
+  else if(tab==='daily')renderDaily();else if(tab==='monthly')renderMonthly();else if(tab==='pnl')renderPnl();else renderSetup();
+}
+document.addEventListener('focusout',()=>{if(pendingRender)setTimeout(render,50)});
+
+/* ---------- local storage database (replaces the cloud database) ---------- */
+const KEY='sst_data_v1',UKEY='sst_users_v1';
+let mem={};const subs=[];
+try{mem=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){mem={}}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){toast('Storage is full or blocked. Export a backup.')}};
+const notify=()=>subs.forEach(f=>f());
+const LOCAL={
+  collection(c){return{onSnapshot(cb){const f=()=>cb({docs:Object.entries(mem[c]||{}).map(([id,d])=>({id,data:()=>d}))});subs.push(f);setTimeout(f,0)}}},
+  doc(p){const[c,id]=p.split('/');return{
+    async set(d){(mem[c]=mem[c]||{})[id]=JSON.parse(JSON.stringify(d));persist();notify()},
+    async delete(){if(mem[c]){delete mem[c][id];persist();notify()}},
+    onSnapshot(cb){const f=()=>{const d=(mem[c]||{})[id];cb({exists:!!d,data:()=>d})};subs.push(f);setTimeout(f,0)}}}
+};
+if(!mem.vehicles&&!mem.drivers){
+  mem.vehicles={v_euler:{name:'Euler',invested:154000,returns:130306,returnsAsOf:'2026-11'},v_tvs:{name:'TVS',invested:206000,returns:60327,returnsAsOf:'2026-11'}};
+  mem.drivers={d_gokul:{name:'Gokul',rule:1},d_sriman:{name:'Sriman',rule:1}};
+  mem.settings={rules:{...DEF}};persist();
+}
+
+/* ---------- accounts ---------- */
+let session=null;
+const users=()=>{try{return JSON.parse(localStorage.getItem(UKEY)||'[]')}catch(e){return[]}};
+const saveUsers=l=>localStorage.setItem(UKEY,JSON.stringify(l));
+const isMaster=()=>session&&session.role==='master';
+function fallbackHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let r=0;r<2000;r++)for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
+async function hashPw(pw,salt){
+  try{if(crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256);
+    return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  return fallbackHash(salt+pw);
+}
+const newSalt=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+function authView(html){$('#auth').innerHTML=`<div class="card"><h1 style="font-size:20px;margin:0 0 4px">SS Transports</h1>${html}</div>`}
+function auth(){
+  const list=users();
+  try{const sv=sessionStorage.getItem('sst_sess');if(sv){const u=list.find(x=>x.u===sv);if(u){session={u:u.u,role:u.role};return enter()}}}catch(e){}
+  if(!list.length){
+    authView(`<p class="muted">First time setup. Create the master account. Keep the password safe: it cannot be recovered.</p>
+    <label>Master username</label><input id="a-u" autocapitalize="none" autocomplete="username">
+    <label>Password (min 6 characters)</label><input id="a-p" type="password" autocomplete="new-password">
+    <label>Confirm password</label><input id="a-p2" type="password" autocomplete="new-password">
+    <button id="a-go" style="width:100%">Create master account</button><p id="a-err" class="muted" style="color:var(--bad)"></p>`);
+    $('#a-go').onclick=async()=>{
+      const u=$('#a-u').value.trim(),p=$('#a-p').value;
+      if(!u)return $('#a-err').textContent='Enter a username';
+      if(p.length<6)return $('#a-err').textContent='Password must be at least 6 characters';
+      if(p!==$('#a-p2').value)return $('#a-err').textContent='Passwords do not match';
+      const salt=newSalt();saveUsers([{u,salt,hash:await hashPw(p,salt),role:'master'}]);
+      session={u,role:'master'};try{sessionStorage.setItem('sst_sess',u)}catch(e){}enter();
+    };
+  }else{
+    authView(`<p class="muted">Log in to continue.</p>
+    <label>Username</label><input id="a-u" autocapitalize="none" autocomplete="username">
+    <label>Password</label><input id="a-p" type="password" autocomplete="current-password">
+    <button id="a-go" style="width:100%">Log in</button><p id="a-err" class="muted" style="color:var(--bad)"></p>`);
+    const go=async()=>{
+      const u=users().find(x=>x.u.toLowerCase()===$('#a-u').value.trim().toLowerCase());
+      if(!u||await hashPw($('#a-p').value,u.salt)!==u.hash)return $('#a-err').textContent='Wrong username or password';
+      session={u:u.u,role:u.role};try{sessionStorage.setItem('sst_sess',u.u)}catch(e){}enter();
+    };
+    $('#a-go').onclick=go;$('#a-p').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  }
+}
+let booted=false;
+function enter(){$('#auth').classList.add('hide');document.body.classList.remove('locked');if(!booted){booted=true;boot2()}else{$('#sync').textContent='Signed in as '+session.u+' ('+session.role+') · saved on this device';showTab()}}
+$('#logout').onclick=()=>{try{sessionStorage.removeItem('sst_sess')}catch(e){}session=null;tab='entry';$('#auth').classList.remove('hide');document.body.classList.add('locked');auth()};
+
+function usersCard(){
+  return`<div class="card"><h2>Users (master only)</h2>
+  ${users().map(x=>`<div class="row" style="margin-bottom:8px"><div><b>${esc(x.u)}</b><div class="muted">${x.role==='master'?'Master':'Partner'}</div></div><div><input type="password" placeholder="New password" data-up="${esc(x.u)}"></div><button class="ghost sm" data-u="reset:${esc(x.u)}">Set password</button>${x.u===session.u?'':`<button class="danger sm" data-u="del:${esc(x.u)}">Remove</button>`}</div>`).join('')}
+  <div class="grid" style="margin-top:10px"><div><label>New username</label><input id="nu-u" autocapitalize="none"></div><div><label>Password (min 6)</label><input id="nu-p" type="password"></div><div><label>Access</label><select id="nu-r"><option value="partner">Partner</option><option value="master">Master</option></select></div></div>
+  <button id="nu-add" style="margin-top:8px">Create user</button>
+  <p class="muted">Partners can enter data and see reports. Only masters manage users and pay rules. Each phone keeps its own data and its own list of users.</p></div>`;
+}
+function backupCard(){
+  return`<div class="card"><h2>Backup</h2><p class="muted">Your data lives only in this browser on this phone. Export a backup regularly, and before clearing browser data.</p>
+  <div class="row"><button id="bk-exp" class="ghost">Export backup</button><div><label>Restore from backup file</label><input type="file" id="bk-imp" accept=".json,application/json"></div></div></div>`;
+}
+$('#v-setup').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bk-exp'){saveFile({filename:'SS-Transports-backup-'+today()+'.json',data:JSON.stringify(mem)});toast('Backup saved to Downloads');return}
+  if(b.id==='nu-add'){
+    const u=$('#nu-u').value.trim(),p=$('#nu-p').value,l=users();
+    if(!u)return toast('Enter a username');if(p.length<6)return toast('Password needs 6+ characters');
+    if(l.some(x=>x.u.toLowerCase()===u.toLowerCase()))return toast('That username exists');
+    const salt=newSalt();l.push({u,salt,hash:await hashPw(p,salt),role:$('#nu-r').value});saveUsers(l);toast('User created');renderSetup();return}
+  if(b.dataset.u){
+    const[act,name]=b.dataset.u.split(':');let l=users();
+    if(act==='reset'){const i=$(`[data-up="${name}"]`);if(!i||i.value.length<6)return toast('Password needs 6+ characters');
+      const x=l.find(z=>z.u===name);x.salt=newSalt();x.hash=await hashPw(i.value,x.salt);saveUsers(l);toast('Password changed');renderSetup()}
+    if(act==='del'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again';setTimeout(()=>{b.dataset.arm='';b.textContent='Remove'},3000);return}
+      saveUsers(l.filter(z=>z.u!==name));toast('User removed');renderSetup()}
+  }
+});
+$('#v-setup').addEventListener('change',e=>{
+  if(e.target.id!=='bk-imp')return;const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d!=='object'||!d)throw 0;
+    if(!confirm('Replace all data on this phone with this backup?'))return;mem=d;persist();notify();toast('Backup restored')}catch(x){toast('That is not a valid backup file')}};r.readAsText(f);
+});
+
+function boot2(){
+  F('date').value=today();dl={save:saveFile};db=LOCAL;
+  $('#sync').textContent='Signed in as '+session.u+' ('+session.role+') · saved on this device';
+  const sub=(col,key)=>db.collection(col).onSnapshot(sn=>{S[key]=sn.docs.map(d=>({id:d.id,...d.data()}));render()});
+  sub('vehicles','vehicles');sub('drivers','drivers');sub('entries','entries');sub('monthly','monthly');
+  db.doc('settings/rules').onSnapshot(sn=>{S.settings=sn.exists?sn.data():{};render()});
+  showTab();
+}
+auth();
+</script>
+</body>
+</html>
